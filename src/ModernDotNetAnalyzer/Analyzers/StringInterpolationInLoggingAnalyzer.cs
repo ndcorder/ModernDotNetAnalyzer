@@ -79,19 +79,26 @@ public sealed class StringInterpolationInLoggingAnalyzer : DiagnosticAnalyzer
         if (type == null)
             return false;
 
-        // Check if this type or any of its interfaces is ILogger
+        // Direct ILogger interface or implementation
         if (IsILoggerInterface(type))
             return true;
 
-        return type.AllInterfaces.Any(IsILoggerInterface);
+        if (type.AllInterfaces.Any(IsILoggerInterface))
+            return true;
+
+        // Extension methods class (LoggerExtensions in Microsoft.Extensions.Logging)
+        if (type.Name == "LoggerExtensions" &&
+            type.ContainingNamespace?.ToDisplayString() == "Microsoft.Extensions.Logging")
+            return true;
+
+        return false;
     }
 
     private static bool IsILoggerInterface(INamedTypeSymbol type)
     {
-        // Check for Microsoft.Extensions.Logging.ILogger (and ILogger<T>)
         if (type.ContainingNamespace?.ToDisplayString() != "Microsoft.Extensions.Logging")
             return false;
 
-        return type.Name == "ILogger" || (type.Name == "ILogger" && type.IsGenericType);
+        return type.Name == "ILogger";
     }
 }

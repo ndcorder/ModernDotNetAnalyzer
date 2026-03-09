@@ -70,6 +70,33 @@ public class CancellationTokenPropagationAnalyzerTests
     }
 
     [Fact]
+    public async Task AsyncMethod_CalledMethodHasCT_NotPassed_ReportsDiagnostic()
+    {
+        const string source = """
+            using System.Threading;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M(CancellationToken ct)
+                {
+                    await {|#0:DoWork()|};
+                }
+
+                Task DoWork(CancellationToken ct = default) => Task.CompletedTask;
+            }
+            """;
+
+        var test = AnalyzerTestHelper.CreateTest<CancellationTokenPropagationAnalyzer>(
+            source,
+            AnalyzerTestHelper.Diagnostic<CancellationTokenPropagationAnalyzer>(DiagnosticIds.CancellationTokenPropagation)
+                .WithLocation(0)
+                .WithArguments("DoWork"));
+
+        await test.RunAsync();
+    }
+
+    [Fact]
     public async Task SyncMethod_NoDiagnostic()
     {
         const string source = """

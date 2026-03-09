@@ -128,4 +128,29 @@ public class AsyncDeadlockAnalyzerTests
 
         await test.RunAsync();
     }
+
+    [Fact]
+    public async Task ValueTaskResult_InAsyncMethod_ReportsDiagnostic()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M()
+                {
+                    var task = ValueTask.FromResult(42);
+                    var result = task.{|#0:Result|};
+                }
+            }
+            """;
+
+        var test = AnalyzerTestHelper.CreateTest<AsyncDeadlockAnalyzer>(
+            source,
+            AnalyzerTestHelper.Diagnostic<AsyncDeadlockAnalyzer>(DiagnosticIds.AsyncDeadlock)
+                .WithLocation(0)
+                .WithArguments("Task.Result"));
+
+        await test.RunAsync();
+    }
 }

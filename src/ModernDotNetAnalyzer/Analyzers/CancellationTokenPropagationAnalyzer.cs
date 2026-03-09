@@ -57,7 +57,7 @@ public sealed class CancellationTokenPropagationAnalyzer : DiagnosticAnalyzer
 
             bool calledMethodHasCT = HasCancellationTokenParameter(calledMethod);
             bool overloadHasCT = !calledMethodHasCT &&
-                HasOverloadWithCancellationToken(calledMethod, context.SemanticModel, invocation);
+                HasOverloadWithCancellationToken(calledMethod);
 
             // Skip if neither the called method nor any overload accepts CancellationToken
             if (!calledMethodHasCT && !overloadHasCT)
@@ -73,7 +73,7 @@ public sealed class CancellationTokenPropagationAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static bool HasOverloadWithCancellationToken(IMethodSymbol method, SemanticModel semanticModel, InvocationExpressionSyntax invocation)
+    private static bool HasOverloadWithCancellationToken(IMethodSymbol method)
     {
         var containingType = method.ContainingType;
         if (containingType == null)
