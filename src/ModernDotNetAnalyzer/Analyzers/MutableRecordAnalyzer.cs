@@ -47,7 +47,7 @@ public sealed class MutableRecordAnalyzer : DiagnosticAnalyzer
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         Rule,
-                        accessor.GetLocation(),
+                        accessor.Keyword.GetLocation(),
                         recordName,
                         property.Identifier.Text));
                 }

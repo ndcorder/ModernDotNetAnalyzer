@@ -86,7 +86,7 @@ public sealed class AsyncDeadlockAnalyzer : DiagnosticAnalyzer
             if (symbol is IMethodSymbol methodSymbol &&
                 IsTaskType(methodSymbol.ContainingType))
             {
-                context.ReportDiagnostic(Diagnostic.Create(Rule, memberAccess.GetLocation(), ".GetAwaiter().GetResult()"));
+                context.ReportDiagnostic(Diagnostic.Create(Rule, memberAccess.Name.GetLocation(), ".GetAwaiter().GetResult()"));
             }
         }
     }

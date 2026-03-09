@@ -55,21 +55,21 @@ public sealed class CancellationTokenPropagationAnalyzer : DiagnosticAnalyzer
             if (symbolInfo.Symbol is not IMethodSymbol calledMethod)
                 continue;
 
-            // Check if the called method has an overload that accepts CancellationToken
-            if (!HasCancellationTokenParameter(calledMethod) &&
-                !HasOverloadWithCancellationToken(calledMethod, context.SemanticModel, invocation))
+            bool calledMethodHasCT = HasCancellationTokenParameter(calledMethod);
+            bool overloadHasCT = !calledMethodHasCT &&
+                HasOverloadWithCancellationToken(calledMethod, context.SemanticModel, invocation);
+
+            // Skip if neither the called method nor any overload accepts CancellationToken
+            if (!calledMethodHasCT && !overloadHasCT)
                 continue;
 
-            // Check if a CancellationToken is already being passed
-            if (HasCancellationTokenParameter(calledMethod) && IsCancellationTokenPassed(invocation, context.SemanticModel))
+            // Skip if the called method has CT and it's already being passed
+            if (calledMethodHasCT && IsCancellationTokenPassed(invocation, context.SemanticModel))
                 continue;
 
-            // If the method has a CT parameter but none is passed, or there's an overload with CT
-            if (HasCancellationTokenParameter(calledMethod) && !IsCancellationTokenPassed(invocation, context.SemanticModel))
-            {
-                var methodName = GetMethodDisplayName(invocation);
-                context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), methodName));
-            }
+            // Report: either called method has CT but wasn't passed, or an overload with CT exists
+            var methodName = GetMethodDisplayName(invocation);
+            context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), methodName));
         }
     }
 
